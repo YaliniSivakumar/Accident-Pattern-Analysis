@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Public Traveller | SafeRoute</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23042f2e'/%3E%3Cpath d='M15 19h34v6H15zm0 10h34v6H15zm0 10h34v6H15z' fill='%23ffffff'/%3E%3Cpath d='M22 15l10 6 10-6v10l-10 6-10-6z' fill='%230f766e'/%3E%3C/svg%3E">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Leaflet CSS & JS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --bs-primary: #0f766e;
+            --bs-primary-rgb: 15, 118, 110;
+            --bs-link-color: #0f766e;
+            --bs-link-hover-color: #115e59;
+            --bs-focus-ring-color: rgba(15, 118, 110, 0.25);
+        }
+
+        .btn-primary {
+            --bs-btn-bg: #0f766e;
+            --bs-btn-border-color: #0f766e;
+            --bs-btn-hover-bg: #115e59;
+            --bs-btn-hover-border-color: #115e59;
+            --bs-btn-active-bg: #134e4a;
+            --bs-btn-active-border-color: #134e4a;
+        }
+
+        body {
+            background-color: #f0f7f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .topbar {
+            background: #064e3b;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding: 0.85rem clamp(1rem, 4vw, 3rem);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(6, 78, 59, 0.18);
+        }
+
+        .topbar-brand {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.25rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .topbar-caption {
+            color: #a7f3d0;
+            font-size: 0.75rem;
+        }
+
+        .topbar .nav {
+            gap: 0.35rem;
+        }
+
+        .topbar .nav-link {
+            color: #d1fae5;
+            font-weight: 500;
+            padding: 0.6rem 0.9rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .topbar .nav-link:hover, .topbar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        @media (max-width: 900px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+
+            .topbar .nav {
+                flex-wrap: nowrap;
+                max-width: 100%;
+                overflow-x: auto;
+            }
+
+            .topbar .nav-link {
+                padding: 0.5rem 0.65rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            margin: 0 auto;
+            padding: 1.5rem clamp(1rem, 4vw, 3rem);
+            max-width: 1500px;
+        }
+
+        /* Hero */
+        .hero-box {
+            background: linear-gradient(135deg, #042f2e, #065f46, #0f766e);
+            padding: 35px 40px;
+            border-radius: 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 10px 30px rgba(6, 78, 59, 0.18);
+            color: white;
+        }
+
+        .hero-title {
+            font-size: 38px;
+            font-weight: 800;
+            margin: 0;
+        }
+
+        .hero-subtitle {
+            color: #ccfbf1;
+            font-size: 17px;
+            margin-top: 8px;
+        }
+
+        /* Section Headings */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #134e4a;
+            margin-top: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-caption {
+            color: #64748b;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Metrics */
+        .metric-card {
+            background: white;
+            border: 1px solid #dbe4f0;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .metric-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            color: #134e4a;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .btn-custom {
+            border-radius: 10px;
+            font-weight: 650;
+            padding: 10px 16px;
+            transition: all 0.2s;
+        }
+
+        /* Map containers */
+        .map-wrapper {
+            background-color: white;
+            border: 1px solid #dbe4f0;
+            border-radius: 16px;
+            overflow: hidden;
+            height: 520px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        /* Geolocation accordion/expander */
+        .accordion-button:not(.collapsed) {
+            background-color: #ecfdf5;
+            color: #0f766e;
+        }
+
+        /* Alert styling */
+        .alert {
+            border-radius: 16px;
+            padding: 20px;
+        }
+
+        /* Loading spinner container */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.7);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Spinner -->
+    <div id="loading-overlay" class="d-none">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <header class="topbar">
+        <div>
+            <a class="topbar-brand" href="/">🚦 SafeRoute</a>
+            <div class="topbar-caption">Public Traveller</div>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+            <a class="nav-link" href="/"><i class="fa-solid fa-house me-2"></i>Home</a>
+            <a class="nav-link" href="/government"><i class="fa-solid fa-building-columns me-2"></i>Government Authority</a>
+            <a class="nav-link active" href="/public-traveller"><i class="fa-solid fa-compass me-2"></i>Public Traveller</a>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Hero Box -->
+        <div class="hero-box">
+            <h1 class="hero-title">🧭 SafeRoute</h1>
+            <div class="hero-subtitle">
+                Select your destination, choose a location on the map, find a lower historical accident-exposure route and receive safety assistance while travelling.
+            </div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div class="section-title">📍 1. Select Your Destination City</div>
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <select id="destination-city-selector" class="form-select"></select>
+            </div>
+        </div>
+
+        <!-- City overview metrics container -->
+        <div id="city-overview-container" class="d-none mb-4">
+            <div class="section-title" id="city-overview-title">📊 Accident Overview — </div>
+            <div class="row g-4 mb-4">
+                <div class="col-md-4">
+                    <div class="metric-card">
+                        <div class="metric-label">Historical Accidents</div>
+                        <div class="metric-value" id="city-stat-accidents">-</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-card">
+                        <div class="metric-label">Fatal Records</div>
+                        <div class="metric-value" id="city-stat-fatal">-</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="metric-card">
+                        <div class="metric-label">Most Recorded Cause</div>
+                        <div class="metric-value" id="city-stat-cause" style="font-size: 1.4rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding-top: 5px;">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 2: Concentration Map -->
+            <div class="section-title">🗺️ 2. Historical Accident Concentration</div>
+            <div class="section-caption">The map groups nearby historical accidents. Zoom in to see accident locations split into smaller clusters.</div>
+            <div class="map-wrapper">
+                <iframe id="accident-cluster-iframe" src=""></iframe>
+            </div>
+
+            <!-- STEP 3: Choose Destination -->
+            <div class="section-title">🎯 3. Choose Your Destination</div>
+            <div class="section-caption">Click the location where you want to reach on the map below.</div>
+            <div class="map-wrapper" style="position: relative;">
+                <div id="destination-leaflet-map" style="width: 100%; height: 100%;"></div>
+            </div>
+
+            <div id="destination-feedback" class="alert alert-info d-none mb-4" role="alert">
+                <span id="destination-text">Click the map above to select your destination.</span>
+            </div>
+
+            <!-- STEP 4: Current Location Geolocation -->
+            <div class="section-title">📡 4. Current Location</div>
+            <div id="geolocation-status" class="alert alert-info mb-3">
+                <i class="fa-solid fa-location-crosshairs fa-spin me-2"></i> Fetching browser geolocation...
+            </div>
+
+            <div class="accordion mb-4" id="manualLocationAccordion">
+                <div class="accordion-item">
+                    <h2 class="accordion-header">
+                        <button class="accordion-button collapsed py-2" type="button" data-bs-toggle="collapse" data-bs-target="#collapseManual">
+                            Use manual location for testing
+                        </button>
+                    </h2>
+                    <div id="collapseManual" class="accordion-collapse collapse" data-bs-parent="#manualLocationAccordion">
+                        <div class="accordion-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label" for="manual-lat">Current Latitude</label>
+                                    <input type="number" step="any" class="form-control" id="manual-lat">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label" for="manual-lon">Current Longitude</label>
+                                    <input type="number" step="any" class="form-control" id="manual-lon">
+                                </div>
+                            </div>
+                            <button class="btn btn-secondary mt-3 btn-custom w-100" id="btn-use-manual">Use Manual Location</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- STEP 5: Safer Route Button -->
+            <div class="mb-4 d-none" id="find-route-container">
+                <div class="section-title">🛣️ 5. Find the Safer Route</div>
+                <div class="section-caption">Available driving routes are compared using historical accident exposure.</div>
+                <button class="btn btn-primary btn-custom w-100 py-3" id="btn-find-route">🛡️ Find Safest Historical-Exposure Route</button>
+            </div>
+
+            <!-- Safer Route Output Map and metrics -->
+            <div id="route-result-container" class="d-none">
+                <div class="section-title">🛣️ 6. Your Safer Route</div>
+                <div class="map-wrapper" style="height: 560px;">
+                    <iframe id="route-map-iframe" src=""></iframe>
+                </div>
+
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Route Distance</div>
+                            <div class="metric-value" id="route-stat-distance">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Estimated Time</div>
+                            <div class="metric-value" id="route-stat-duration">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Historical Exposure</div>
+                            <div class="metric-value" id="route-stat-exposure">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-success mb-5" role="alert">
+                    🛡️ This route was selected because it had the lowest calculated historical accident exposure among the available route alternatives.
+                </div>
+
+                <!-- STEP 7: Proximity Assistant -->
+                <div class="section-title">🔴 7. Live Accident-Proximity Safety Assistant</div>
+                <div class="section-caption">Your location is checked periodically while this section is active. Keep browser location permission enabled.</div>
+                
+                <div class="row g-4 mb-4">
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Current Latitude</div>
+                            <div class="metric-value" id="assist-lat">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Current Longitude</div>
+                            <div class="metric-value" id="assist-lon">-</div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="metric-card">
+                            <div class="metric-label">Nearest Accident</div>
+                            <div class="metric-value" id="assist-distance">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Warning Banner -->
+                <div id="proximity-alert-banner" class="alert alert-success mb-3" role="alert">
+                    Checking proximity...
+                </div>
+
+                <div class="text-secondary mb-4" id="nearest-accident-caption" style="font-size:0.85rem;"></div>
+            </div>
+        </div>
+
+        <hr class="my-5">
+        <p class="text-secondary" style="font-size:0.85rem;">SafeRoute uses historical accident locations for risk/exposure estimation. Historical exposure does not guarantee future road conditions or accident occurrence. Always follow traffic rules and official road guidance.</p>
+    </div>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let selectedCity = "";
+        let cityCenter = [0, 0];
+        let selectedDestination = null;
+        let currentLat = null;
+        let currentLon = null;
+        let leafletMap = null;
+        let destinationMarker = null;
+        let proximityInterval = null;
+        let locationWatchId = null;
+        let lastAlertZone = null;
+
+        document.addEventListener("DOMContentLoaded", function() {
+            // Load cities list
+            initCities();
+
+            // Destination city selector change
+            document.getElementById('destination-city-selector').addEventListener('change', function() {
+                if (this.value) {
+                    onCityChange(this.value);
+                }
+            });
+
+            // Browser geolocation access
+            getBrowserLocation();
+
+            // Use Manual coordinates
+            document.getElementById('btn-use-manual').addEventListener('click', function() {
+                let mLat = parseFloat(document.getElementById('manual-lat').value);
+                let mLon = parseFloat(document.getElementById('manual-lon').value);
+                if (!isNaN(mLat) && !isNaN(mLon)) {
+                    if (locationWatchId !== null) {
+                        navigator.geolocation.clearWatch(locationWatchId);
+                        locationWatchId = null;
+                    }
+                    currentLat = mLat;
+                    currentLon = mLon;
+                    document.getElementById('geolocation-status').className = "alert alert-success";
+                    document.getElementById('geolocation-status').innerHTML = `<i class="fa-solid fa-circle-check me-2"></i> Using manual location: ${currentLat.toFixed(5)}, ${currentLon.toFixed(5)}`;
+                    checkIfFindRouteIsReady();
+                }
+            });
+
+            // Find safer route click
+            document.getElementById('btn-find-route').addEventListener('click', findSaferRoute);
+        });
+
+        // Initialize city options list
+        function initCities() {
+            showLoading(true);
+            fetch('/api/public/cities')
+                .then(r => r.json())
+                .then(cities => {
+                    populateDropdown('destination-city-selector', cities, '');
+                    showLoading(false);
+                });
+        }
+
+        function populateDropdown(id, list, defaultVal) {
+            let select = document.getElementById(id);
+            select.innerHTML = '';
+            
+            // Placeholder option
+            let placeholder = document.createElement('option');
+            placeholder.value = '';
+            placeholder.innerText = 'Select a city...';
+            select.appendChild(placeholder);
+
+            list.forEach(val => {
+                let opt = document.createElement('option');
+                opt.value = val;
+                opt.innerText = val;
+                select.appendChild(opt);
+            });
+            select.value = defaultVal;
+        }
+
+        // On City changes
+        function onCityChange(city) {
+            showLoading(true);
+            selectedCity = city;
+
+            // Reset States
+            selectedDestination = null;
+            destinationMarker = null;
+            document.getElementById('destination-feedback').classList.add('d-none');
+            document.getElementById('find-route-container').classList.add('d-none');
+            document.getElementById('route-result-container').classList.add('d-none');
+            if (proximityInterval) {
+                clearInterval(proximityInterval);
+                proximityInterval = null;
+            }
+            lastAlertZone = null;
+
+            // Get City summary stats
+            fetch(`/api/public/city-summary?city=${encodeURIComponent(city)}`)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('city-overview-container').classList.remove('d-none');
+                    document.getElementById('city-overview-title').innerText = `📊 Accident Overview — ${city}`;
+                    document.getElementById('city-stat-accidents').innerText = data.total_accidents.toLocaleString();
+                    document.getElementById('city-stat-fatal').innerText = data.fatal_records.toLocaleString();
+                    document.getElementById('city-stat-cause').innerText = data.dominant_cause;
+                    
+                    // Set inputs default coordinates
+                    document.getElementById('manual-lat').value = data.center[0].toFixed(6);
+                    document.getElementById('manual-lon').value = data.center[1].toFixed(6);
+
+                    cityCenter = data.center;
+
+                    // Update Cluster Map
+                    document.getElementById('accident-cluster-iframe').src = `/api/public/map/cluster?city=${encodeURIComponent(city)}`;
+
+                    // Initialise/re-initialise destination selection Leaflet Map
+                    initDestinationMap(cityCenter, city);
+                });
+        }
+
+        // Leaflet interactive map initialization
+        function initDestinationMap(center, city) {
+            if (leafletMap) {
+                leafletMap.remove();
+                leafletMap = null;
+            }
+
+            // Create Leaflet map container
+            leafletMap = L.map('destination-leaflet-map').setView(center, 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(leafletMap);
+
+            // Fetch and draw local accidents for this city
+            fetch(`/api/public/city-accidents?city=${encodeURIComponent(city)}`)
+                .then(r => r.json())
+                .then(data => {
+                    data.accidents.forEach(p => {
+                        L.circleMarker([p.latitude, p.longitude], {
+                            radius: 4,
+                            color: '#ef4444',
+                            fillColor: '#ef4444',
+                            fillOpacity: 0.45,
+                            weight: 1
+                        }).addTo(leafletMap);
+                    });
+                    showLoading(false);
+                })
+                .catch(err => {
+                    console.error("Error drawing accidents:", err);
+                    showLoading(false);
+                });
+
+            // Map click listener to select destination coordinates
+            leafletMap.on('click', function(e) {
+                let lat = e.latlng.lat;
+                let lon = e.latlng.lng;
+                
+                selectedDestination = [lat, lon];
+                
+                if (destinationMarker) {
+                    destinationMarker.setLatLng(e.latlng);
+                } else {
+                    let greenIcon = L.icon({
+                        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-green.png',
+                        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
+                        iconSize: [25, 41],
+                        iconAnchor: [12, 41],
+                        popupAnchor: [1, -34],
+                        shadowSize: [41, 41]
+                    });
+                    destinationMarker = L.marker(e.latlng, { icon: greenIcon }).addTo(leafletMap);
+                }
+
+                // Show coordinates alert
+                let feedbackDiv = document.getElementById('destination-feedback');
+                feedbackDiv.className = "alert alert-success mb-4";
+                document.getElementById('destination-text').innerHTML = `<i class="fa-solid fa-circle-check me-2"></i> Destination selected: ${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+                feedbackDiv.classList.remove('d-none');
+
+                checkIfFindRouteIsReady();
+            });
+        }
+
+        // Keep the current position fresh while the traveller is using the page.
+        function getBrowserLocation() {
+            if (navigator.geolocation) {
+                locationWatchId = navigator.geolocation.watchPosition(
+                    position => {
+                        currentLat = position.coords.latitude;
+                        currentLon = position.coords.longitude;
+                        document.getElementById('geolocation-status').className = "alert alert-success";
+                        document.getElementById('geolocation-status').innerHTML = `<i class="fa-solid fa-circle-check me-2"></i> Allowed browser location access: ${currentLat.toFixed(5)}, ${currentLon.toFixed(5)}`;
+                        checkIfFindRouteIsReady();
+
+                        if (proximityInterval) {
+                            runProximityCheck();
+                        }
+                    },
+                    error => {
+                        console.warn("Geolocation access denied or unavailable.");
+                        document.getElementById('geolocation-status').className = "alert alert-info";
+                        document.getElementById('geolocation-status').innerHTML = `<i class="fa-solid fa-circle-info me-2"></i> Allow browser location access to use your current location, or enter it manually below.`;
+                    },
+                    { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+                );
+            } else {
+                document.getElementById('geolocation-status').className = "alert alert-info";
+                document.getElementById('geolocation-status').innerHTML = `<i class="fa-solid fa-circle-info me-2"></i> Browser location is unavailable. Enter your location manually below.`;
+            }
+        }
+
+        // Check if both destination and start coordinates are provided
+        function checkIfFindRouteIsReady() {
+            if (selectedDestination && currentLat !== null && currentLon !== null) {
+                document.getElementById('find-route-container').classList.remove('d-none');
+            } else {
+                document.getElementById('find-route-container').classList.add('d-none');
+            }
+        }
+
+        // Find route and render Folium map
+        function findSaferRoute() {
+            showLoading(true);
+            
+            let payload = {
+                city: selectedCity,
+                start_lat: currentLat,
+                start_lon: currentLon,
+                dest_lat: selectedDestination[0],
+                dest_lon: selectedDestination[1]
+            };
+
+            // Fetch safest route analytics
+            fetch('/api/public/find-route', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+                .then(r => r.json())
+                .then(res => {
+                    if (!res.success) {
+                    alert(res.error || "Unable to find a route. Please check your internet connection and try again.");
+                    showLoading(false);
+                    return;
+                }
+
+                // Show route statistics
+                document.getElementById('route-result-container').classList.remove('d-none');
+                document.getElementById('route-stat-distance').innerText = `${res.distance_km.toFixed(2)} km`;
+                document.getElementById('route-stat-duration').innerText = `${Math.round(res.duration_min)} min`;
+                document.getElementById('route-stat-exposure').innerText = res.exposure.toFixed(1);
+
+                // Set safest route map source
+                let params = new URLSearchParams(payload);
+                document.getElementById('route-map-iframe').src = `/api/public/map/route?${params.toString()}`;
+
+                // Scroll to route results
+                document.getElementById('route-result-container').scrollIntoView({ behavior: 'smooth' });
+
+                // Initialize Live Proximity check checking every 10s
+                startProximityCheck();
+
+                showLoading(false);
+            })
+            .catch(err => {
+                console.error("Routing error:", err);
+                showLoading(false);
+            });
+        }
+
+        // Start safety proximity checking interval
+        function startProximityCheck() {
+            if (proximityInterval) clearInterval(proximityInterval);
+            
+            // Run instantly once
+            runProximityCheck();
+
+            // Run every 10s
+            proximityInterval = setInterval(runProximityCheck, 10000);
+        }
+
+        function runProximityCheck() {
+            // Update inputs values dynamically in case user is moving/testing manually
+            fetch(`/api/public/nearest-accident?lat=${currentLat}&lon=${currentLon}`)
+                .then(r => r.json())
+                .then(data => {
+                    // Update layout values
+                    document.getElementById('assist-lat').innerText = currentLat.toFixed(5);
+                    document.getElementById('assist-lon').innerText = currentLon.toFixed(5);
+                    document.getElementById('assist-distance').innerText = `${data.distance_km.toFixed(2)} km`;
+
+                    let banner = document.getElementById('proximity-alert-banner');
+                    banner.innerText = data.display_message;
+
+                    // Set Alert styling
+                    if (data.zone === 1) {
+                        banner.className = "alert alert-danger font-weight-bold animate-pulse";
+                    } else if (data.zone === 2) {
+                        banner.className = "alert alert-warning font-weight-bold";
+                    } else if (data.zone === 5) {
+                        banner.className = "alert alert-warning text-dark";
+                    } else {
+                        banner.className = "alert alert-success";
+                    }
+
+                    // Display nearest accident context
+                    if (data.nearest_accident) {
+                        document.getElementById('nearest-accident-caption').innerText = `Nearest historical accident: ${data.nearest_accident.city} | Cause: ${data.nearest_accident.cause}`;
+                    }
+
+                    // Handle text to speech
+                    if (data.zone !== lastAlertZone) {
+                        lastAlertZone = data.zone;
+                        if (data.voice_message) {
+                            speakText(data.voice_message);
+                        }
+                    }
+                })
+                .catch(err => {
+                    console.error("Proximity tracking error:", err);
+                });
+        }
+
+        // Voice Alerts Web Speech API
+        function speakText(text) {
+            if ('speechSynthesis' in window) {
+                let message = new SpeechSynthesisUtterance(text);
+                message.rate = 0.95;
+                message.pitch = 1.0;
+                message.volume = 1.0;
+                window.speechSynthesis.cancel();
+                window.speechSynthesis.speak(message);
+            }
+        }
+
+        function showLoading(show) {
+            let overlay = document.getElementById('loading-overlay');
+            if (show) overlay.classList.remove('d-none');
+            else overlay.classList.add('d-none');
+        }
+    </script>
+</body>
+</html>

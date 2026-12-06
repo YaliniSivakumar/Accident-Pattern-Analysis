@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Authority | SafeRoad</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23042f2e'/%3E%3Cpath d='M15 19h34v6H15zm0 10h34v6H15zm0 10h34v6H15z' fill='%23ffffff'/%3E%3Cpath d='M22 15l10 6 10-6v10l-10 6-10-6z' fill='%230f766e'/%3E%3C/svg%3E">
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Plotly.js -->
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        :root {
+            --bs-primary: #0f766e;
+            --bs-primary-rgb: 15, 118, 110;
+            --bs-link-color: #0f766e;
+            --bs-link-hover-color: #115e59;
+            --bs-focus-ring-color: rgba(15, 118, 110, 0.25);
+        }
+
+        .btn-primary {
+            --bs-btn-bg: #0f766e;
+            --bs-btn-border-color: #0f766e;
+            --bs-btn-hover-bg: #115e59;
+            --bs-btn-hover-border-color: #115e59;
+            --bs-btn-active-bg: #134e4a;
+            --bs-btn-active-border-color: #134e4a;
+        }
+
+        body {
+            background-color: #f0f7f5;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+        }
+
+        .topbar {
+            background: #064e3b;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+            padding: 0.85rem clamp(1rem, 4vw, 3rem);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 16px rgba(6, 78, 59, 0.18);
+        }
+
+        .topbar-brand {
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.25rem;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+
+        .topbar-caption {
+            color: #a7f3d0;
+            font-size: 0.75rem;
+        }
+
+        .topbar .nav {
+            gap: 0.35rem;
+        }
+
+        .topbar .nav-link {
+            color: #d1fae5;
+            font-weight: 500;
+            padding: 0.6rem 0.9rem;
+            border-radius: 8px;
+            white-space: nowrap;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .topbar .nav-link:hover, .topbar .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.15);
+            color: #fff;
+        }
+
+        @media (max-width: 900px) {
+            .topbar {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 0.6rem;
+            }
+
+            .topbar .nav {
+                flex-wrap: nowrap;
+                max-width: 100%;
+                overflow-x: auto;
+            }
+
+            .topbar .nav-link {
+                padding: 0.5rem 0.65rem;
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            margin: 0 auto;
+            padding: 1.5rem clamp(1rem, 4vw, 3rem);
+            max-width: 1500px;
+        }
+
+        .filter-panel {
+            background: #fff;
+            border: 1px solid #d1e7df;
+            border-radius: 16px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.25rem;
+            box-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+        }
+
+        .filter-panel .form-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #475569;
+            margin-bottom: 0.35rem;
+        }
+
+        /* Hero */
+        .hero {
+            background: linear-gradient(135deg, #042f2e, #0f766e);
+            color: white;
+            padding: 28px 32px;
+            border-radius: 22px;
+            margin-bottom: 20px;
+        }
+
+        .hero h1 {
+            margin: 0;
+            font-size: 2.15rem;
+            font-weight: 800;
+        }
+
+        .hero p {
+            color: #ccfbf1;
+            margin: .35rem 0 0;
+            font-size: 1.05rem;
+        }
+
+        /* Metrics */
+        .metric-card {
+            background: white;
+            border: 1px solid #dbe4f0;
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .metric-label {
+            color: #64748b;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 4px;
+        }
+
+        .metric-value {
+            color: #134e4a;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        /* Section Heading */
+        .section-title {
+            font-size: 1.3rem;
+            font-weight: 750;
+            color: #134e4a;
+            margin-top: 12px;
+            margin-bottom: 12px;
+        }
+
+        /* Recommendation notes */
+        .note {
+            background: #ecfdf5;
+            border: 1px solid #a7f3d0;
+            padding: 16px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+        }
+
+        .rec {
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-left: 5px solid #0f766e;
+            border-radius: 12px;
+            padding: 13px;
+            margin: 8px 0;
+        }
+
+        /* Custom tabs styling */
+        .nav-tabs .nav-link {
+            color: #475569;
+            font-weight: 600;
+            border: none;
+            border-bottom: 3px solid transparent;
+            padding: 0.75rem 1.25rem;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #0f766e;
+            background-color: transparent;
+            border-bottom: 3px solid #0f766e;
+        }
+
+        /* Loading spinner container */
+        #loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.7);
+            z-index: 1000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chatbot-toggle { position: fixed; right: 24px; bottom: 24px; z-index: 1050; border: 0; border-radius: 999px; padding: 13px 18px; background: #0f766e; color: #fff; box-shadow: 0 8px 24px rgba(15,118,110,.32); font-weight: 600; }
+        .chatbot-panel { position: fixed; right: 24px; bottom: 82px; z-index: 1050; width: min(370px, calc(100vw - 32px)); background: #fff; border: 1px solid #dbe3f0; border-radius: 16px; box-shadow: 0 18px 44px rgba(15,23,42,.2); overflow: hidden; }
+        .chatbot-header { background: #064e3b; color: #fff; padding: 14px 16px; }
+        .chatbot-messages { height: 285px; overflow-y: auto; padding: 14px; background: #f8fafc; }
+        .chatbot-message { max-width: 88%; padding: 9px 12px; margin-bottom: 10px; border-radius: 12px; line-height: 1.4; font-size: .92rem; white-space: pre-wrap; }
+        .chatbot-message.bot { background: #d1fae5; color: #134e4a; }
+        .chatbot-message.user { background: #0f766e; color: #fff; margin-left: auto; }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Spinner -->
+    <div id="loading-overlay" class="d-none">
+        <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <header class="topbar">
+        <div>
+            <a class="topbar-brand" href="/">🚦 SafeRoad</a>
+            <div class="topbar-caption">Accident Pattern Analysis</div>
+        </div>
+        <nav class="nav" aria-label="Main navigation">
+            <a class="nav-link" href="/"><i class="fa-solid fa-house me-2"></i>Home</a>
+            <a class="nav-link active" href="/government"><i class="fa-solid fa-building-columns me-2"></i>Government Authority</a>
+            <a class="nav-link" href="/public-traveller"><i class="fa-solid fa-compass me-2"></i>Public Traveller</a>
+        </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <section class="filter-panel" aria-labelledby="filters-heading">
+            <h2 id="filters-heading" class="h5 mb-3" style="color: #134e4a;">Dashboard Filters</h2>
+            <div class="row g-3">
+                <div class="col-6 col-lg">
+                    <label for="filter-state" class="form-label">State</label>
+                    <select id="filter-state" class="form-select"></select>
+                </div>
+                <div class="col-6 col-lg">
+                    <label for="filter-city" class="form-label">City</label>
+                    <select id="filter-city" class="form-select"></select>
+                </div>
+                <div class="col-6 col-lg">
+                    <label for="filter-cause" class="form-label">Accident Cause</label>
+                    <select id="filter-cause" class="form-select"></select>
+                </div>
+                <div class="col-6 col-lg">
+                    <label for="filter-severity" class="form-label">Severity</label>
+                    <select id="filter-severity" class="form-select"></select>
+                </div>
+                <div class="col-12 col-lg">
+                    <label for="filter-weather" class="form-label">Weather</label>
+                    <select id="filter-weather" class="form-select"></select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hero Box -->
+        <div class="hero">
+            <h1>🏛️ Government Authority</h1>
+            <p>Clear, data-driven accident patterns for planning, monitoring and preventive action.</p>
+        </div>
+
+        <!-- KPIs row -->
+        <div class="row g-4 mb-4">
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">Accidents</div>
+                    <div class="metric-value" id="kpi-total">-</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">Fatal</div>
+                    <div class="metric-value" id="kpi-fatal">-</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">Major</div>
+                    <div class="metric-value" id="kpi-major">-</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="metric-card">
+                    <div class="metric-label">Avg Risk</div>
+                    <div class="metric-value" id="kpi-risk">-</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Alerts -->
+        <div id="no-records-warning" class="alert alert-warning d-none mb-4" role="alert">
+            No records match the selected filters. Please adjust filters.
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs mb-4" id="governmentTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button" role="tab">Overview</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="area-tab" data-bs-toggle="tab" data-bs-target="#tab-area" type="button" role="tab">Area Analysis</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="cause-tab" data-bs-toggle="tab" data-bs-target="#tab-cause" type="button" role="tab">Cause & Time</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="environment-tab" data-bs-toggle="tab" data-bs-target="#tab-environment" type="button" role="tab">Environment</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="gis-tab" data-bs-toggle="tab" data-bs-target="#tab-gis" type="button" role="tab">GIS Hotspots</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="ml-tab" data-bs-toggle="tab" data-bs-target="#tab-ml" type="button" role="tab">ML Severity</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="recs-tab" data-bs-toggle="tab" data-bs-target="#tab-recs" type="button" role="tab">Recommendations</button>
+            </li>
+        </ul>
+
+        <div class="tab-content" id="governmentTabsContent">
+            <!-- Overview Tab -->
+            <div class="tab-pane fade show active" id="tab-overview" role="tabpanel">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <div class="section-title">Accident Severity Distribution</div>
+                        <div id="chart-severity" style="height: 420px; background-color: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 15px;"></div>
+                        <div id="chart-severity-caption" class="text-muted small mt-2">Visualizes how accidents are distributed by severity. Use this to prioritise high-severity areas for urgent action.</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="section-title">Key Insights & Actions</div>
+                        <div id="overview-insights" class="bg-white p-3 rounded border" style="min-height:340px;">
+                            <div class="text-secondary" style="font-size:0.95rem;">Insights will appear here summarizing the top city, dominant causes, and suggested preventive actions based on historical patterns.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Area Analysis Tab -->
+            <div class="tab-pane fade" id="tab-area" role="tabpanel">
+                <div class="section-title">Area-wise Accident Concentration</div>
+                <div id="chart-area" class="mb-4" style="height: 400px; background-color: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 15px;"></div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover bg-white rounded shadow-sm border">
+                        <thead>
+                            <tr class="table-light">
+                                <th>City</th>
+                                <th>Total Accidents</th>
+                                <th>Fatal Accidents</th>
+                                <th>Major Accidents</th>
+                                <th>Avg Risk Score</th>
+                                <th>Risk Level</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-area-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Cause & Time Tab -->
+            <div class="tab-pane fade" id="tab-cause" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="section-title">Top Accident Causes</div>
+                        <div id="chart-causes" style="height: 400px; background-color: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 15px;"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="section-title">Time Period Distribution</div>
+                        <div id="chart-time" style="height: 400px; background-color: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Environment Tab -->
+            <div class="tab-pane fade" id="tab-environment" role="tabpanel">
+                <div class="row g-4">
+                    <div class="col-md-6">
+                        <div class="section-title">Weather Conditions</div>
+                        <div id="chart-weather" style="height: 400px; background-color: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 15px;"></div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="section-title">Traffic Density</div>
+                        <div id="chart-density" style="height: 400px; background-color: white; border-radius: 12px; border: 1px solid #e2e8f0; padding: 15px;"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GIS Hotspots Tab -->
+            <div class="tab-pane fade" id="tab-gis" role="tabpanel">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div class="section-title m-0">Accident GIS Heatmap & Locations</div>
+                    <div class="btn-group" role="group">
+                        <input type="radio" class="btn-check" name="map-type" id="map-type-locations" value="locations" checked autocomplete="off">
+                        <label class="btn btn-outline-primary" for="map-type-locations">Accident Locations</label>
+                        
+                        <input type="radio" class="btn-check" name="map-type" id="map-type-heatmap" value="heatmap" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="map-type-heatmap">Density Heatmap</label>
+                    </div>
+                </div>
+
+                <div class="mb-4 shadow-sm rounded border overflow-hidden" style="height: 520px; background-color: white;">
+                    <iframe id="gis-map-iframe" src="" style="width: 100%; height: 100%; border: none;"></iframe>
+                </div>
+
+                <div class="section-title">Detected Hotspots (DBSCAN / Fallback)</div>
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover bg-white rounded shadow-sm border">
+                        <thead>
+                            <tr class="table-light">
+                                <th>Cluster ID</th>
+                                <th>Center Latitude</th>
+                                <th>Center Longitude</th>
+                                <th>Accident Count</th>
+                                <th>Fatal Count</th>
+                                <th>Dominant City</th>
+                                <th>Dominant Cause</th>
+                            </tr>
+                        </thead>
+                        <tbody id="table-hotspots-body"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ML Severity Predictor Tab -->
+            <div class="tab-pane fade" id="tab-ml" role="tabpanel">
+                <div class="section-title">ML Accident Severity Predictor</div>
+                <div class="card shadow-sm border rounded p-4 bg-white mb-4">
+                    <div id="ml-loading" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status"></div>
+                        <p class="mt-2">Loading Model features...</p>
+                    </div>
+                    <form id="ml-prediction-form" class="d-none">
+                        <div class="row g-3" id="ml-fields-container">
+                            <!-- Dynamic fields go here -->
+                        </div>
+                        <button type="submit" class="btn btn-primary mt-4 btn-custom px-4" id="predict-btn">Predict Severity</button>
+                    </form>
+                </div>
+                <div id="prediction-result" class="alert alert-success d-none shadow-sm rounded p-3" role="alert">
+                    <h5 class="alert-heading m-0 font-weight-bold" id="prediction-text"></h5>
+                </div>
+            </div>
+
+            <!-- Recommendations Tab -->
+            <div class="tab-pane fade" id="tab-recs" role="tabpanel">
+                <div class="section-title">Preventive Recommendations</div>
+                <p>Select either a city or an accident cause. The recommendations are generated from the selected historical records.</p>
+                
+                <div class="card p-4 border rounded bg-white shadow-sm mb-4">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-secondary font-weight-bold">Recommendation based on</label>
+                            <div class="d-flex gap-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="rec-mode" id="rec-mode-city" value="city" checked>
+                                    <label class="form-check-label" for="rec-mode-city">City</label>
+                                </div>
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="rec-mode" id="rec-mode-cause" value="cause">
+                                    <label class="form-check-label" for="rec-mode-cause">Accident Cause</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label id="rec-select-label" class="form-label text-secondary font-weight-bold" for="rec-select-value">City</label>
+                            <select id="rec-select-value" class="form-select"></select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="recommendations-container" class="d-none">
+                    <div class="note shadow-sm" id="rec-title-box">
+                        <b id="rec-title">Preventive Recommendations</b><br>
+                        <span id="rec-support-count">-</span> historical records support this recommendation set.
+                    </div>
+                    <div id="recs-list"></div>
+                    <p class="text-secondary mt-3" style="font-size:0.85rem;"><i class="fa-solid fa-circle-info"></i> Recommendations are decision-support suggestions and should be validated through an appropriate professional road-safety assessment.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <button id="chatbot-toggle" class="chatbot-toggle" type="button" aria-expanded="false">
+        <i class="fa-solid fa-comments"></i> SafeRoad Assistant
+    </button>
+    <section id="chatbot-panel" class="chatbot-panel d-none" aria-label="SafeRoad Assistant">
+        <div class="chatbot-header d-flex justify-content-between align-items-center">
+            <div><b>SafeRoad Assistant</b><div class="small opacity-75">Data-guided road safety help</div></div>
+            <button id="chatbot-close" type="button" class="btn btn-sm btn-outline-light" aria-label="Close assistant">&times;</button>
+        </div>
+        <div id="chatbot-messages" class="chatbot-messages">
+            <div class="chatbot-message bot">Hello. Ask about the selected data, severity, risky areas, causes, peak time, filters, or preventive actions.</div>
+        </div>
+        <form id="chatbot-form" class="p-2 border-top d-flex gap-2">
+            <input id="chatbot-input" class="form-control" maxlength="400" autocomplete="off" placeholder="Ask SafeRoad..." aria-label="Ask SafeRoad Assistant">
+            <button class="btn btn-primary" type="submit">Send</button>
+        </form>
+    </section>
+
+    <!-- Bootstrap 5 Bundle JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentFilters = {
+            state: "All",
+            city: "All",
+            cause: "All",
+            severity: "All",
+            weather: "All"
+        };
+
+        // On Page Load
+        document.addEventListener("DOMContentLoaded", function() {
+            // Load filters and stats
+            initFilters();
+            initMlFeatures();
+            initRecommendations();
+            initChatbot();
+
+            // Setup listeners
+            document.getElementById('filter-state').addEventListener('change', function() {
+                currentFilters.state = this.value;
+                // Fetch updated cities list for state
+                fetchCitiesForState(this.value);
+            });
+
+            document.getElementById('filter-city').addEventListener('change', function() {
+                currentFilters.city = this.value;
+                updateDashboard();
+            });
+
+            document.getElementById('filter-cause').addEventListener('change', function() {
+                currentFilters.cause = this.value;
+                updateDashboard();
+            });
+
+            document.getElementById('filter-severity').addEventListener('change', function() {
+                currentFilters.severity = this.value;
+                updateDashboard();
+            });
+
+            document.getElementById('filter-weather').addEventListener('change', function() {
+                currentFilters.weather = this.value;
+                updateDashboard();
+            });
+
+            // Map radio buttons
+            document.getElementsByName('map-type').forEach(el => {
+                el.addEventListener('change', function() {
+                    updateMapIframe();
+                });
+            });
+        });
+
+        // Initialize dynamic filters dropdowns
+        function initFilters() {
+            showLoading(true);
+            fetch('/api/government/filters?state=All')
+                .then(r => r.json())
+                .then(data => {
+                    populateDropdown('filter-state', data.states, 'All');
+                    populateDropdown('filter-city', data.cities, 'All');
+                    populateDropdown('filter-cause', data.causes, 'All');
+                    populateDropdown('filter-severity', data.severities, 'All');
+                    populateDropdown('filter-weather', data.weathers, 'All');
+                    
+                    updateDashboard();
+                });
+        }
+
+        // Fetch cities list dynamically when State changes
+        function fetchCitiesForState(state) {
+            showLoading(true);
+            fetch(`/api/government/filters?state=${encodeURIComponent(state)}`)
+                .then(r => r.json())
+                .then(data => {
+                    currentFilters.city = 'All';
+                    populateDropdown('filter-city', data.cities, 'All');
+                    updateDashboard();
+                });
+        }
+
+        // Helper to populate select dropdowns
+        function populateDropdown(id, list, defaultVal) {
+            let select = document.getElementById(id);
+            select.innerHTML = '';
+            
+            // Add Default Val
+            let optDefault = document.createElement('option');
+            optDefault.value = defaultVal;
+            optDefault.innerText = defaultVal;
+            select.appendChild(optDefault);
+
+            list.forEach(val => {
+                if (val !== defaultVal) {
+                    let opt = document.createElement('option');
+                    opt.value = val;
+                    opt.innerText = val;
+                    select.appendChild(opt);
+                }
+            });
+            select.value = defaultVal;
+        }
+
+        // Update statistics, charts, maps and table based on current filters
+        function updateDashboard() {
+            showLoading(true);
+            let params = new URLSearchParams(currentFilters);
+            
+            fetch(`/api/government/stats?${params.toString()}`)
+                .then(r => r.json())
+                .then(data => {
+                    if (data.empty) {
+                        document.getElementById('no-records-warning').classList.remove('d-none');
+                        // Clear metrics
+                        document.getElementById('kpi-total').innerText = '0';
+                        document.getElementById('kpi-fatal').innerText = '0';
+                        document.getElementById('kpi-major').innerText = '0';
+                        document.getElementById('kpi-risk').innerText = 'N/A';
+                        showLoading(false);
+                        return;
+                    }
+                    document.getElementById('no-records-warning').classList.add('d-none');
+
+                    // KPIs
+                    document.getElementById('kpi-total').innerText = data.kpis.total_accidents.toLocaleString();
+                    document.getElementById('kpi-fatal').innerText = data.kpis.fatal_accidents.toLocaleString();
+                    document.getElementById('kpi-major').innerText = data.kpis.major_accidents.toLocaleString();
+                    document.getElementById('kpi-risk').innerText = data.kpis.avg_risk_score !== null ? data.kpis.avg_risk_score : 'N/A';
+
+                    // Render Plotly charts (parse server-sent figure JSON and render safely)
+                    function renderDangerPlaces(elemId, list) {
+                        const el = document.getElementById(elemId);
+                        if (!el) return;
+                        if (!list || list.length === 0) {
+                            el.innerHTML = '<div class="text-center text-secondary" style="padding-top:120px;">No danger place data available</div>';
+                            return;
+                        }
+                        const cols = ['city','total_accidents','fatal_accidents','major_accidents','avg_risk_score','risk_level'];
+                        let html = '<div style="overflow:auto; max-height:340px; padding:10px;">';
+                        html += '<table class="table table-sm table-striped"><thead><tr>' + cols.map(c => `<th>${c.replace(/_/g,' ').toUpperCase()}</th>`).join('') + '</tr></thead><tbody>';
+                        list.forEach((r) => {
+                            html += '<tr>' + cols.map(c => `<td>${r[c] !== null && r[c] !== undefined ? String(r[c]) : ''}</td>`).join('') + '</tr>';
+                        });
+                        html += '</tbody></table></div>';
+                        el.innerHTML = html;
+                    }
+
+                    function renderPlotFromJson(elemId, jsonStr, fallbackList) {
+                        const el = document.getElementById(elemId);
+                        if (!el) return;
+                        el.innerHTML = '';
+
+                        function showChartFallback(message) {
+                            el.innerHTML = `<div class="text-center text-secondary" style="padding-top:80px;">${message}</div>`;
+                        }
+
+                        if (!jsonStr || jsonStr === '{}' || jsonStr === 'null') {
+                            renderDangerPlaces(elemId, fallbackList);
+                            return;
+                        }
+
+                        try {
+                            if (typeof jsonStr === 'string' && jsonStr.trim().startsWith('<')) {
+                                el.innerHTML = jsonStr;
+                                return;
+                            }
+                        } catch (e) {
+                            // continue to other fallbacks
+                        }
+
+                        let fig = null;
+                        try {
+                            if (typeof jsonStr === 'object') {
+                                fig = jsonStr;
+                            } else {
+                                fig = JSON.parse(jsonStr);
+                            }
+                        } catch (e) {
+                            console.warn('Could not parse chart JSON for', elemId, e);
+                            renderDangerPlaces(elemId, fallbackList);
+                            return;
+                        }
+
+                        if (fig && typeof fig.data === 'string') {
+                            try { fig.data = JSON.parse(fig.data); } catch (e) { /* ignore */ }
+                        }
+
+                        if (!fig || !Array.isArray(fig.data) || fig.data.length === 0) {
+                            renderDangerPlaces(elemId, fallbackList);
+                            return;
+                        }
+
+                        const defaultLayout = {
+                            margin: {l:40, r:20, t:50, b:60},
+                            font: {family: 'Inter, Roboto, Arial, sans-serif', color: '#134e4a'},
+                            legend: {orientation: 'h', x: 0.0, y: -0.15},
+                            title: fig.layout && fig.layout.title ? fig.layout.title : '',
+                            hovermode: 'closest',
+                        };
+
+                        const layout = Object.assign({}, defaultLayout, fig.layout || {});
+
+                        try {
+                            Plotly.newPlot(el, fig.data, layout, {responsive: true, displayModeBar: true});
+                        } catch (err) {
+                            console.error('Plotly render failed for', elemId, err);
+                            renderDangerPlaces(elemId, fallbackList);
+                        }
+                    }
+
+                    // Overview: render severity chart and related charts using the same plot pattern as the attached Streamlit file
+                    renderPlotFromJson('chart-severity', data.charts.severity_chart, data.danger_places);
+                    renderPlotFromJson('chart-area', data.charts.area_chart, data.danger_places);
+                    renderPlotFromJson('chart-causes', data.charts.cause_chart, data.danger_places);
+                    renderPlotFromJson('chart-time', data.charts.time_chart, data.danger_places);
+                    renderPlotFromJson('chart-weather', data.charts.weather_chart, data.danger_places);
+                    renderPlotFromJson('chart-density', data.charts.density_chart, data.danger_places);
+
+                    // Render contextual insights on the right panel
+                    renderOverviewInsights(data.danger_places, data.charts);
+
+                    function parseTopLabelFromChart(jsonStr) {
+                        try {
+                            const fig = JSON.parse(jsonStr);
+                            // fig.data may be array of traces. For bar/horizontal bar chart, categories may be in x or y.
+                            if (!fig || !fig.data) return null;
+                            const trace = Array.isArray(fig.data) ? fig.data[0] : fig.data;
+                            if (!trace) return null;
+                            // For horizontal bars orientation='h' categories in y
+                            if (trace.orientation === 'h' && Array.isArray(trace.y) && trace.y.length) return trace.y[0];
+                            // For vertical bars categories in x
+                            if (Array.isArray(trace.x) && trace.x.length) return trace.x[0];
+                            // fallback: check layout.annotations
+                            if (fig.layout && Array.isArray(fig.layout.annotations) && fig.layout.annotations.length) return fig.layout.annotations[0].text;
+                        } catch (e) {
+                            return null;
+                        }
+                        return null;
+                    }
+
+                    function renderOverviewInsights(danger_places, charts) {
+                        const container = document.getElementById('overview-insights');
+                        if (!container) return;
+
+                        let html = '';
+
+                        // Top city by risk
+                        if (Array.isArray(danger_places) && danger_places.length > 0) {
+                            const top = danger_places[0];
+                            html += `<div class="mb-3"><b>Top Risk Area:</b> <div style="font-size:1rem; margin-top:6px;"><b>${top.city}</b> — <span class="text-danger">${top.avg_risk_score !== null ? top.avg_risk_score.toFixed(3) : 'N/A'}</span> avg risk, <span>${top.total_accidents.toLocaleString()} accidents</span></div></div>`;
+                        } else {
+                            html += `<div class="mb-3 text-secondary">No high-risk area identified for the selected filters.</div>`;
+                        }
+
+                        // Top cause and time period
+                        let topCause = parseTopLabelFromChart(charts.cause_chart || '{}') || 'Not available';
+                        let topTime = parseTopLabelFromChart(charts.time_chart || '{}') || 'Not available';
+
+                        html += `<div class="mb-2"><b>Dominant Cause:</b> <div style="margin-top:6px;">${topCause}</div></div>`;
+                        html += `<div class="mb-3"><b>Peak Time Period:</b> <div style="margin-top:6px;">${topTime}</div></div>`;
+
+                        // Suggested actions based on topCause and top risk
+                        function suggestedActionsForCause(cause) {
+                            const c = (cause || '').toLowerCase();
+                            if (c.includes('speed') || c.includes('overspeed')) return ['Increase speed enforcement (cameras, patrols)', 'Install clear speed limit signage', 'Introduce traffic calming measures (speed humps, roundabouts)'];
+                            if (c.includes('visibility') || c.includes('fog') || c.includes('night')) return ['Improve street lighting', 'Add reflective lane markers and signage', 'Issue visibility advisories during fog/night'];
+                            if (c.includes('road') && c.includes('design')) return ['Conduct road engineering audit', 'Improve intersection geometry and signage', 'Add median barriers or improved turning lanes'];
+                            if (c.includes('drunk') || c.includes('alco')) return ['Run sobriety checkpoints', 'Increase public awareness campaigns', 'Enforce stricter penalties for DUI'];
+                            if (c.includes('signal') || c.includes('signal failure')) return ['Audit signal timings', 'Install redundant power/backup for signals', 'Prioritise signal maintenance'];
+                            // Default
+                            return ['Commission a targeted safety assessment for the area', 'Prioritise engineering, enforcement and education measures based on findings'];
+                        }
+
+                        const actions = suggestedActionsForCause(topCause);
+                        html += '<div class="mb-2"><b>Suggested Preventive Actions</b><ol style="margin-top:8px;">';
+                        actions.slice(0,3).forEach(a => { html += `<li>${a}</li>`; });
+                        html += '</ol></div>';
+
+                        // Quick action buttons (open Recommendations tab with prefilled selection)
+                        html += `<div class="d-grid gap-2"><button class="btn btn-outline-primary" id="btn-open-recs-city">View Recommendations for ${Array.isArray(danger_places) && danger_places.length>0 ? danger_places[0].city : 'City'}</button><button class="btn btn-outline-secondary" id="btn-open-recs-cause">View Recommendations for ${topCause}</button></div>`;
+
+                        container.innerHTML = html;
+
+                        // Wire up buttons
+                        const btnCity = document.getElementById('btn-open-recs-city');
+                        if (btnCity) btnCity.addEventListener('click', function(){
+                            // Switch to Recommendations tab and preselect city
+                            const recTab = new bootstrap.Tab(document.querySelector('#recs-tab'));
+                            recTab.show();
+                            document.getElementById('rec-mode-city').checked = true;
+                            handleRecModeChange();
+                            // set value after options are loaded
+                            setTimeout(function(){
+                                const sel = document.getElementById('rec-select-value');
+                                if (sel && danger_places && danger_places.length>0) { sel.value = danger_places[0].city; sel.dispatchEvent(new Event('change')); }
+                            }, 300);
+                        });
+
+                        const btnCause = document.getElementById('btn-open-recs-cause');
+                        if (btnCause) btnCause.addEventListener('click', function(){
+                            const recTab = new bootstrap.Tab(document.querySelector('#recs-tab'));
+                            recTab.show();
+                            document.getElementById('rec-mode-cause').checked = true;
+                            handleRecModeChange();
+                            setTimeout(function(){
+                                const sel = document.getElementById('rec-select-value');
+                                if (sel) { sel.value = topCause; sel.dispatchEvent(new Event('change')); }
+                            }, 300);
+                        });
+                    }
+
+                    // Render Area table
+                    let tableBody = document.getElementById('table-area-body');
+                    tableBody.innerHTML = '';
+                    if (data.area_table.length === 0) {
+                        let tr = document.createElement('tr');
+                        tr.innerHTML = `<td colspan="6" class="text-center text-secondary">City data unavailable</td>`;
+                        tableBody.appendChild(tr);
+                    } else {
+                        data.area_table.forEach(row => {
+                            let tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td><b>${row.city}</b></td>
+                                <td>${row.total_accidents.toLocaleString()}</td>
+                                <td>${row.fatal_accidents.toLocaleString()}</td>
+                                <td>${row.major_accidents.toLocaleString()}</td>
+                                <td>${row.avg_risk_score !== null ? row.avg_risk_score.toFixed(3) : 'N/A'}</td>
+                                <td><span class="badge ${getRiskBadgeClass(row.risk_level)}">${row.risk_level}</span></td>
+                            `;
+                            tableBody.appendChild(tr);
+                        });
+                    }
+
+                    // Hotspots
+                    updateHotspots(params);
+                    updateMapIframe();
+                    showLoading(false);
+                })
+                .catch(err => {
+                    console.error("Error updating dashboard:", err);
+                    showLoading(false);
+                });
+        }
+
+        function getRiskBadgeClass(level) {
+            if (level === 'LOW') return 'bg-success';
+            if (level === 'MODERATE') return 'bg-warning text-dark';
+            if (level === 'HIGH') return 'bg-danger';
+            if (level === 'VERY HIGH') return 'bg-dark';
+            return 'bg-secondary';
+        }
+
+        // Update hotspots table
+        function updateHotspots(params) {
+            fetch(`/api/government/hotspots?${params.toString()}`)
+                .then(r => r.json())
+                .then(data => {
+                    let tbody = document.getElementById('table-hotspots-body');
+                    tbody.innerHTML = '';
+                    if (data.length === 0) {
+                        let tr = document.createElement('tr');
+                        tr.innerHTML = `<td colspan="7" class="text-center text-secondary">No coordinate data or hotspot clusters available</td>`;
+                        tbody.appendChild(tr);
+                    } else {
+                        data.forEach(h => {
+                            let tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td><b>${h.cluster_id}</b></td>
+                                <td>${h.center_lat.toFixed(5)}</td>
+                                <td>${h.center_lon.toFixed(5)}</td>
+                                <td>${h.accident_count.toLocaleString()}</td>
+                                <td>${h.fatal_count.toLocaleString()}</td>
+                                <td>${h.dominant_city || 'N/A'}</td>
+                                <td>${h.dominant_cause || 'N/A'}</td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+                    }
+                });
+        }
+
+        // Update Folium Map Iframe source
+        function updateMapIframe() {
+            let mapType = document.querySelector('input[name="map-type"]:checked').value;
+            let params = new URLSearchParams(currentFilters);
+            let endpoint = mapType === 'heatmap' ? '/api/government/map/heatmap' : '/api/government/map/locations';
+            document.getElementById('gis-map-iframe').src = `${endpoint}?${params.toString()}`;
+        }
+
+        // Loading spinner helper
+        function showLoading(show) {
+            let overlay = document.getElementById('loading-overlay');
+            if (show) overlay.classList.remove('d-none');
+            else overlay.classList.add('d-none');
+        }
+
+        function initChatbot() {
+            const panel = document.getElementById('chatbot-panel');
+            const toggle = document.getElementById('chatbot-toggle');
+            const input = document.getElementById('chatbot-input');
+            const messages = document.getElementById('chatbot-messages');
+
+            function setOpen(open) {
+                panel.classList.toggle('d-none', !open);
+                toggle.setAttribute('aria-expanded', String(open));
+                if (open) input.focus();
+            }
+            function addMessage(text, sender) {
+                const bubble = document.createElement('div');
+                bubble.className = `chatbot-message ${sender}`;
+                bubble.textContent = text;
+                messages.appendChild(bubble);
+                messages.scrollTop = messages.scrollHeight;
+                return bubble;
+            }
+
+            toggle.addEventListener('click', () => setOpen(panel.classList.contains('d-none')));
+            document.getElementById('chatbot-close').addEventListener('click', () => setOpen(false));
+            document.getElementById('chatbot-form').addEventListener('submit', async (event) => {
+                event.preventDefault();
+                const message = input.value.trim();
+                if (!message) return;
+                addMessage(message, 'user');
+                input.value = '';
+                input.disabled = true;
+                const waiting = addMessage('Checking the selected accident data...', 'bot');
+                try {
+                    const response = await fetch('/api/chatbot', {
+                        method: 'POST',
+                        headers: {'Content-Type': 'application/json'},
+                        body: JSON.stringify({message, filters: currentFilters})
+                    });
+                    const data = await response.json();
+                    waiting.textContent = data.reply || 'Sorry, I could not prepare an answer.';
+                } catch (error) {
+                    waiting.textContent = 'The assistant is unavailable right now. Please try again.';
+                } finally {
+                    input.disabled = false;
+                    input.focus();
+                }
+            });
+        }
+
+        // ML Features initialization
+        function initMlFeatures() {
+            fetch('/api/government/ml-meta')
+                .then(r => r.json())
+                .then(meta => {
+                    document.getElementById('ml-loading').classList.add('d-none');
+                    let form = document.getElementById('ml-prediction-form');
+                    form.classList.remove('d-none');
+
+                    let container = document.getElementById('ml-fields-container');
+                    container.innerHTML = '';
+
+                    // Categorical columns
+                    meta.categorical_features.forEach((feat, index) => {
+                        let col = document.createElement('div');
+                        col.className = 'col-md-4';
+                        col.innerHTML = `
+                            <label for="ml-input-${feat}" class="form-label font-weight-bold" style="text-transform: capitalize; font-size: 0.9rem;">${feat.replace(/_/g, ' ')}</label>
+                            <select id="ml-input-${feat}" name="${feat}" class="form-select" required></select>
+                        `;
+                        container.appendChild(col);
+                        populateDropdown(`ml-input-${feat}`, meta.options[feat], meta.options[feat][0]);
+                    });
+
+                    // Numerical columns
+                    meta.numeric_features.forEach((feat, index) => {
+                        let col = document.createElement('div');
+                        col.className = 'col-md-4';
+                        let defaultValue = meta.medians[feat] !== undefined ? meta.medians[feat] : 0;
+                        col.innerHTML = `
+                            <label for="ml-input-${feat}" class="form-label font-weight-bold" style="text-transform: capitalize; font-size: 0.9rem;">${feat.replace(/_/g, ' ')}</label>
+                            <input type="number" step="any" id="ml-input-${feat}" name="${feat}" class="form-control" value="${defaultValue}" required>
+                        `;
+                        container.appendChild(col);
+                    });
+
+                    // Submit ML prediction form
+                    form.addEventListener('submit', function(e) {
+                        e.preventDefault();
+                        let predictBtn = document.getElementById('predict-btn');
+                        predictBtn.disabled = true;
+                        predictBtn.innerText = 'Predicting...';
+
+                        let payload = {};
+                        // Read categorical inputs
+                        meta.categorical_features.forEach(feat => {
+                            payload[feat] = document.getElementById(`ml-input-${feat}`).value;
+                        });
+                        // Read numerical inputs
+                        meta.numeric_features.forEach(feat => {
+                            payload[feat] = parseFloat(document.getElementById(`ml-input-${feat}`).value);
+                        });
+
+                        fetch('/api/government/predict', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        })
+                        .then(r => r.json())
+                        .then(res => {
+                            predictBtn.disabled = false;
+                            predictBtn.innerText = 'Predict Severity';
+                            
+                            let resultDiv = document.getElementById('prediction-result');
+                            let textEl = document.getElementById('prediction-text');
+                            
+                            textEl.innerText = `Predicted severity: ${res.prediction.toUpperCase()}`;
+                            resultDiv.classList.remove('d-none');
+                        })
+                        .catch(err => {
+                            predictBtn.disabled = false;
+                            predictBtn.innerText = 'Predict Severity';
+                            console.error("ML Prediction error:", err);
+                        });
+                    });
+                });
+        }
+
+        // Recommendations UI initialization
+        function initRecommendations() {
+            let recModeCity = document.getElementById('rec-mode-city');
+            let recModeCause = document.getElementById('rec-mode-cause');
+            let selectValue = document.getElementById('rec-select-value');
+
+            // On Radio check change
+            recModeCity.addEventListener('change', handleRecModeChange);
+            recModeCause.addEventListener('change', handleRecModeChange);
+            
+            // Value change fetches recommendations
+            selectValue.addEventListener('change', function() {
+                if (this.value) {
+                    fetchRecommendations();
+                }
+            });
+
+            // Initial recommendations load
+            handleRecModeChange();
+        }
+
+        function handleRecModeChange() {
+            let mode = document.querySelector('input[name="rec-mode"]:checked').value;
+            let label = document.getElementById('rec-select-label');
+            label.innerText = mode === 'city' ? 'City' : 'Accident Cause';
+
+            // Get available lists for dropdown from filters endpoint
+            fetch('/api/government/filters?state=All')
+                .then(r => r.json())
+                .then(data => {
+                    let list = mode === 'city' ? data.cities : data.causes;
+                    populateDropdown('rec-select-value', list.filter(v => v !== 'All'), list.filter(v => v !== 'All')[0]);
+                    fetchRecommendations();
+                });
+        }
+
+        function fetchRecommendations() {
+            let mode = document.querySelector('input[name="rec-mode"]:checked').value;
+            let val = document.getElementById('rec-select-value').value;
+            if (!val) return;
+
+            fetch(`/api/government/recommendations?mode=${encodeURIComponent(mode)}&value=${encodeURIComponent(val)}`)
+                .then(r => r.json())
+                .then(data => {
+                    document.getElementById('recommendations-container').classList.remove('d-none');
+                    document.getElementById('rec-title').innerText = data.title;
+                    document.getElementById('rec-support-count').innerText = data.count.toLocaleString();
+                    
+                    let recsList = document.getElementById('recs-list');
+                    recsList.innerHTML = '';
+                    
+                    data.recs.forEach((rec, idx) => {
+                        let div = document.createElement('div');
+                        div.className = 'rec shadow-sm';
+                        div.innerHTML = `<b>${idx + 1}.</b> ${rec}`;
+                        recsList.appendChild(div);
+                    });
+                });
+        }
+    </script>
+</body>
+</html>
